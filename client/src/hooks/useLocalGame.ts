@@ -9,6 +9,7 @@ import {
   LudoEngine,
 } from '@ludo/shared';
 import { sounds } from '../game/soundEffects.js';
+import { haptics } from '../game/haptics.js';
 import { chooseBestBotMove, BotDifficulty } from '../game/botAI.js';
 import {
   PendingMoveAnimation,
@@ -85,6 +86,11 @@ export function useLocalGame() {
     rollLockRef.current = true;
     sounds.playDiceClick();
     sounds.playRoll();
+    if (res.roll === 6) {
+      haptics.six();
+    } else {
+      haptics.roll();
+    }
     setIsRolling(true);
     setGameState(engine.getState());
 
@@ -126,7 +132,7 @@ export function useLocalGame() {
             const bestToken = chooseBestBotMove(curState, difficultyRef.current);
             executeMove(bestToken);
           }
-        }, 950);
+        }, 720);
         return;
       }
 
@@ -193,7 +199,7 @@ export function useLocalGame() {
     if (active?.isBot && !rollLockRef.current) {
       const t = scheduleTimeout(() => {
         rollDice();
-      }, 650);
+      }, 480);
       return () => {
         clearTimeout(t);
         timersRef.current.delete(t);
@@ -232,7 +238,8 @@ export function useLocalGame() {
       totalPlayers: 2 | 3 | 4,
       humanColor: PlayerColor = 'red',
       turnTimerSeconds = 30,
-      difficulty: BotDifficulty = 'medium'
+      difficulty: BotDifficulty = 'medium',
+      quickMode = false
     ) => {
       clearAllTimers();
       rollLockRef.current = false;
@@ -266,6 +273,7 @@ export function useLocalGame() {
         ...DEFAULT_ROOM_SETTINGS,
         maxPlayers: totalPlayers,
         turnTimerSeconds,
+        quickMode,
       };
 
       const engine = new LudoEngine('local-bot', 'VS CPU', players, settings);
@@ -285,7 +293,8 @@ export function useLocalGame() {
       playerNames: string[],
       totalPlayers: 2 | 3 | 4,
       turnTimerSeconds = 0,
-      customColors?: PlayerColor[]
+      customColors?: PlayerColor[],
+      quickMode = false
     ) => {
       clearAllTimers();
       rollLockRef.current = false;
@@ -311,6 +320,7 @@ export function useLocalGame() {
         ...DEFAULT_ROOM_SETTINGS,
         maxPlayers: totalPlayers,
         turnTimerSeconds,
+        quickMode,
       };
 
       const engine = new LudoEngine('local-pass', 'LOCAL', players, settings);

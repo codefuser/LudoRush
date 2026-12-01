@@ -345,8 +345,11 @@ export class LudoEngine {
       this.state.lastActionMessage = `${activePlayer.name} brought a token HOME!`;
     }
 
-    // Check if player has finished all 4 tokens
-    const allFinished = activePlayer.tokens.every((t) => t.state === 'FINISHED');
+    // Check if player has won (Quick Rush: 1 token home, Classic: all 4 tokens home)
+    const isQuickMode = Boolean(this.state.settings.quickMode);
+    const allFinished = isQuickMode
+      ? activePlayer.tokens.some((t) => t.state === 'FINISHED')
+      : activePlayer.tokens.every((t) => t.state === 'FINISHED');
     let gameOver = false;
 
     if (allFinished && !activePlayer.rank) {
@@ -443,7 +446,8 @@ export class LudoEngine {
 
     while (loops < totalPlayers) {
       const candidate = this.state.players[nextIndex];
-      const hasUnfinishedTokens = candidate.tokens.some((t) => t.state !== 'FINISHED');
+      const hasUnfinishedTokens =
+        !candidate.rank && candidate.tokens.some((t) => t.state !== 'FINISHED');
       if (hasUnfinishedTokens) {
         this.state.activePlayerIndex = nextIndex;
         this.state.turnVersion++;

@@ -82,7 +82,7 @@ if (!fs.existsSync(localPropPath)) {
 // 8. Assemble Debug APK with Gradle
 console.log('\n🔨 Step 3/3: Compiling Android APK with Gradle...');
 const isWindows = process.platform === 'win32';
-const gradlewCmd = isWindows ? 'gradlew.bat' : './gradlew';
+const gradlewCmd = isWindows ? `"${path.resolve(androidDir, 'gradlew.bat')}"` : './gradlew';
 execSync(`${gradlewCmd} assembleDebug`, { cwd: androidDir, stdio: 'inherit' });
 
 // 9. Copy APK to releases/

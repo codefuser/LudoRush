@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, User, Users, Timer, Cpu, Play } from 'lucide-react';
+import { ArrowLeft, User, Timer, Cpu, Play, Zap } from 'lucide-react';
 import { COLOR_CONFIG, PLAYER_COLORS, PlayerColor } from '@ludo/shared';
 import { BotDifficulty } from '../../game/botAI.js';
 
@@ -12,14 +12,15 @@ interface VsComputerScreenProps {
     totalPlayers: 2 | 3 | 4,
     humanColor: PlayerColor,
     turnTimerSeconds: number,
-    difficulty: BotDifficulty
+    difficulty: BotDifficulty,
+    quickMode: boolean
   ) => void;
 }
 
 const DIFFICULTIES: { id: BotDifficulty; label: string; desc: string; className: string }[] = [
-  { id: 'easy', label: 'Easy', desc: 'Casual moves', className: 'is-easy' },
-  { id: 'medium', label: 'Medium', desc: 'Smart plays', className: 'is-medium' },
-  { id: 'hard', label: 'Hard', desc: 'Tactical pro', className: 'is-hard' },
+  { id: 'easy', label: 'Easy', desc: 'Casual', className: 'is-easy' },
+  { id: 'medium', label: 'Medium', desc: 'Smart AI', className: 'is-medium' },
+  { id: 'hard', label: 'Hard', desc: 'Tactical', className: 'is-hard' },
 ];
 
 export const VsComputerScreen: React.FC<VsComputerScreenProps> = ({
@@ -30,15 +31,16 @@ export const VsComputerScreen: React.FC<VsComputerScreenProps> = ({
 }) => {
   const [playerName, setPlayerName] = useState(defaultName);
   const [humanColor, setHumanColor] = useState<PlayerColor>('red');
-  const [totalPlayers, setTotalPlayers] = useState<2 | 3 | 4>(4);
   const [difficulty, setDifficulty] = useState<BotDifficulty>('medium');
   const [turnTimer, setTurnTimer] = useState<number>(30);
+  const [quickMode, setQuickMode] = useState<boolean>(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = playerName.trim() || 'Player';
     onNamePersist(cleanName);
-    onStartBotGame(cleanName, totalPlayers, humanColor, turnTimer, difficulty);
+    // Always 2 players: You vs 1 Computer
+    onStartBotGame(cleanName, 2, humanColor, turnTimer, difficulty, quickMode);
   };
 
   return (
@@ -49,19 +51,19 @@ export const VsComputerScreen: React.FC<VsComputerScreenProps> = ({
           <ArrowLeft size={16} />
           <span>Home</span>
         </button>
-        <span style={{ fontSize: 12, fontWeight: 800, color: '#6EE7B7', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-          Solo AI Match
+        <span style={{ fontSize: 11, fontWeight: 800, color: '#6EE7B7', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+          1v1 Solo AI Duel
         </span>
       </div>
 
       {/* Form Card */}
-      <form onSubmit={handleSubmit} className="lr-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <form onSubmit={handleSubmit} className="lr-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 23, fontWeight: 900, color: '#FFFFFF', margin: '0 0 4px' }}>
-            Play vs Computer
+          <h1 style={{ fontSize: 21, fontWeight: 900, color: '#FFFFFF', margin: '0 0 2px' }}>
+            Play vs Computer (1v1)
           </h1>
           <p style={{ fontSize: 12, color: '#94A3B8', margin: 0 }}>
-            Test your strategy offline against adaptive AI opponents.
+            Head-to-head offline battle — You vs 1 Smart AI.
           </p>
         </div>
 
@@ -154,32 +156,35 @@ export const VsComputerScreen: React.FC<VsComputerScreenProps> = ({
           </div>
         </div>
 
-        {/* Total Players & Turn Timer */}
+        {/* Game Mode & Turn Timer */}
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-            gap: 12,
+            gap: 10,
           }}
         >
           <div className="lr-field-group">
             <span className="lr-field-label">
-              <Users size={13} color="#34D399" />
-              <span>Players</span>
+              <Zap size={13} color="#22D3EE" />
+              <span>Match Type</span>
             </span>
             <div className="lr-chip-row">
-              {([2, 3, 4] as const).map((count) => (
-                <button
-                  key={count}
-                  type="button"
-                  onClick={() => setTotalPlayers(count)}
-                  className={`lr-chip cursor-pointer ${
-                    totalPlayers === count ? 'is-active-emerald' : ''
-                  }`}
-                >
-                  {count}P
-                </button>
-              ))}
+              <button
+                type="button"
+                onClick={() => setQuickMode(false)}
+                className={`lr-chip cursor-pointer ${!quickMode ? 'is-active-emerald' : ''}`}
+              >
+                Classic
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuickMode(true)}
+                className={`lr-chip cursor-pointer ${quickMode ? 'is-active-emerald' : ''}`}
+                title="First coin to Home wins!"
+              >
+                ⚡ Rush
+              </button>
             </div>
           </div>
 
@@ -207,7 +212,7 @@ export const VsComputerScreen: React.FC<VsComputerScreenProps> = ({
 
         <button type="submit" className="lr-btn lr-btn-emerald cursor-pointer">
           <Play size={18} fill="currentColor" />
-          <span>Play vs Computer</span>
+          <span>{quickMode ? 'Play 1v1 Rush (1 Coin)' : 'Play vs Computer (1v1)'}</span>
         </button>
       </form>
     </div>

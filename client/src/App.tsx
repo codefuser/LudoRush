@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react'
 import { AlertCircle } from 'lucide-react';
 import { useMultiplayer } from './hooks/useMultiplayer.js';
 import { useLocalGame } from './hooks/useLocalGame.js';
-import { usePlayerProfile } from './hooks/usePlayerProfile.js';
+import { usePlayerProfile, getLevelInfo } from './hooks/usePlayerProfile.js';
 import { Header } from './components/common/Header.js';
 import { SplashScreen } from './components/screens/SplashScreen.js';
 import { HomeScreen } from './components/screens/HomeScreen.js';
@@ -48,8 +48,11 @@ export const App: React.FC = () => {
     updateAvatar,
     toggleSound,
     toggleParticles,
+    toggleHaptics,
     updateDiceSkin,
     updateBoardTheme,
+    recordCapture,
+    recordTokenHome,
     recordMatch,
     resetStats,
   } = usePlayerProfile();
@@ -118,6 +121,44 @@ export const App: React.FC = () => {
     setScreen((prev) => (prev === 'splash' ? 'home' : prev));
   }, []);
 
+  // Track per-match XP earned (captures, tokens home, win/finish) & level-up state
+  const [matchXpEarned, setMatchXpEarned] = useState<number>(0);
+  const [leveledUpInMatch, setLeveledUpInMatch] = useState<boolean>(false);
+  const startLevelRef = useRef<number>(getLevelInfo(profile.xp || 0).level);
+  const lastProcessedMoveRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (!gameState) {
+      setMatchXpEarned(0);
+      setLeveledUpInMatch(false);
+      startLevelRef.current = getLevelInfo(profile.xp || 0).level;
+    }
+  }, [gameState?.roomId, Boolean(gameState)]);
+
+  useEffect(() => {
+    if (!pendingMove || pendingMove === lastProcessedMoveRef.current) return;
+    lastProcessedMoveRef.current = pendingMove;
+
+    const isHumanActor = isLocalActive
+      ? !gameState?.players.find((p) => p.color === pendingMove.playerColor)?.isBot
+      : localPlayer?.color === pendingMove.playerColor;
+
+    if (!isHumanActor) return;
+
+    let bonus = 0;
+    if (pendingMove.isCapture) {
+      recordCapture();
+      bonus += 15;
+    }
+    if (pendingMove.isFinished) {
+      recordTokenHome();
+      bonus += 30;
+    }
+    if (bonus > 0) {
+      setMatchXpEarned((prev) => prev + bonus);
+    }
+  }, [pendingMove, isLocalActive, localPlayer, gameState?.players, recordCapture, recordTokenHome]);
+
   // Record finished match once per completion into local player profile stats
   const recordedFinishRef = useRef<boolean>(false);
   useEffect(() => {
@@ -128,9 +169,16 @@ export const App: React.FC = () => {
     if (!recordedFinishRef.current) {
       recordedFinishRef.current = true;
       const didWin = Boolean(localPlayer && gameState.winner === localPlayer.color);
+      const finishXp = didWin ? 150 : 50;
+      const newTotalXp = (profile.xp || 0) + finishXp;
+      const newLevel = getLevelInfo(newTotalXp).level;
+      if (newLevel > startLevelRef.current) {
+        setLeveledUpInMatch(true);
+      }
+      setMatchXpEarned((prev) => prev + finishXp);
       recordMatch(didWin);
     }
-  }, [gameState, localPlayer, recordMatch]);
+  }, [gameState, localPlayer, recordMatch, profile.xp]);
 
   const activePlayer = gameState?.players[gameState.activePlayerIndex];
   const isMyTurn = isLocalActive
@@ -385,6 +433,9 @@ export const App: React.FC = () => {
               gameState={gameState}
               localPlayer={localPlayer}
               allowRematch={isLocalActive}
+              xpEarned={matchXpEarned}
+              leveledUp={leveledUpInMatch}
+              newLevel={getLevelInfo(profile.xp || 0).level}
               onRematch={triggerRematch}
               onReturnHome={handleLeaveToHome}
             />
@@ -614,6 +665,7 @@ export const App: React.FC = () => {
           profile={profile}
           onToggleSound={toggleSound}
           onToggleParticles={toggleParticles}
+          onToggleHaptics={toggleHaptics}
           initialShowRules={settingsModalMode === 'rules'}
           onClose={() => setSettingsModalMode('closed')}
         />

@@ -23,7 +23,8 @@
 /* Gaming Background & Ambient Particles */
 .lr-app-shell {
   position: relative;
-  min-height: 100dvh;
+  height: 100dvh;
+  max-height: 100dvh;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -34,7 +35,7 @@
     radial-gradient(circle at 90% 85%, rgba(16, 185, 129, 0.12), transparent 45%),
     linear-gradient(180deg, #070B16 0%, #0B1120 55%, #060913 100%);
   color: #F8FAFC;
-  overflow-x: hidden;
+  overflow: hidden;
   user-select: none;
 }
 
@@ -362,9 +363,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 8px 16px 24px;
+  padding: 4px 12px 8px;
   z-index: 10;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.lr-main-stage::-webkit-scrollbar {
+  display: none;
 }
 
 .lr-main-stage.is-gameplay {
@@ -425,8 +432,8 @@
   width: 100%;
   background: linear-gradient(180deg, rgba(19, 28, 49, 0.88) 0%, rgba(10, 16, 30, 0.96) 100%);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 24px;
-  padding: 22px;
+  border-radius: 22px;
+  padding: 15px 16px;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow:
@@ -436,7 +443,7 @@
 
 @media (min-width: 640px) {
   .lr-card {
-    padding: 28px;
+    padding: 22px 24px;
   }
 }
 
@@ -951,7 +958,7 @@
 .lr-online-hub-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 12px;
 }
 
 @media (min-width: 640px) {
@@ -963,17 +970,17 @@
 .lr-hub-card {
   position: relative;
   text-align: left;
-  padding: 26px 22px;
-  border-radius: 22px;
+  padding: 16px 18px;
+  border-radius: 20px;
   background: linear-gradient(170deg, rgba(22, 33, 58, 0.92) 0%, rgba(10, 16, 30, 0.98) 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.12);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 20px;
+  gap: 12px;
   overflow: hidden;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 16px 35px -12px rgba(0, 0, 0, 0.7);
 }
 
 .lr-hub-card:hover {
@@ -1111,6 +1118,12 @@
   justify-content: center;
   padding: 16px;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.lr-modal-overlay::-webkit-scrollbar {
+  display: none;
 }
 
 .lr-modal-box {

@@ -7,6 +7,9 @@ interface GameOverModalProps {
   gameState: GameState;
   localPlayer: Player | null;
   allowRematch?: boolean;
+  xpEarned?: number;
+  leveledUp?: boolean;
+  newLevel?: number;
   onRematch: () => void;
   onReturnHome: () => void;
 }
@@ -15,6 +18,9 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   gameState,
   localPlayer,
   allowRematch = true,
+  xpEarned = 0,
+  leveledUp = false,
+  newLevel = 1,
   onRematch,
   onReturnHome,
 }) => {
@@ -184,6 +190,29 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           <p style={{ fontSize: 13, color: '#CBD5E1', margin: 0 }}>
             <strong style={{ color: winnerCfg.lightHex }}>{winner?.name}</strong> conquered the board!
           </p>
+
+          {xpEarned > 0 && (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                marginTop: 10,
+                padding: '5px 14px',
+                borderRadius: 9999,
+                background: 'linear-gradient(90deg, rgba(34, 211, 238, 0.16), rgba(245, 158, 11, 0.16))',
+                border: '1px solid rgba(34, 211, 238, 0.45)',
+                fontSize: 12,
+                fontWeight: 900,
+                color: '#67E8F9',
+              }}
+            >
+              <span>+{xpEarned} XP Earned</span>
+              {leveledUp && (
+                <span style={{ color: '#FDE047' }}>• 🎉 LEVEL UP (Lv.{newLevel})!</span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Ranked Standings */}

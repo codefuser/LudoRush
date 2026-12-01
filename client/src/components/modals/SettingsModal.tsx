@@ -1,11 +1,12 @@
 import React from 'react';
-import { X, Volume2, VolumeX, Sparkles, BookOpen, Shield, Zap, Trophy } from 'lucide-react';
+import { X, Volume2, VolumeX, Sparkles, BookOpen, Shield, Zap, Trophy, Smartphone } from 'lucide-react';
 import { PlayerProfile } from '../../hooks/usePlayerProfile.js';
 
 interface SettingsModalProps {
   profile: PlayerProfile;
   onToggleSound: () => void;
   onToggleParticles: () => void;
+  onToggleHaptics?: () => void;
   initialShowRules?: boolean;
   onClose: () => void;
 }
@@ -14,6 +15,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   profile,
   onToggleSound,
   onToggleParticles,
+  onToggleHaptics,
   initialShowRules = false,
   onClose,
 }) => {
@@ -146,6 +148,57 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {profile.particlesEnabled ? 'ON' : 'OFF'}
             </span>
           </button>
+
+          {onToggleHaptics && (
+            <button
+              type="button"
+              className="lr-rule-toggle"
+              onClick={onToggleHaptics}
+              style={{ width: '100%', textAlign: 'left' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    background: profile.hapticsEnabled
+                      ? 'rgba(245, 158, 11, 0.18)'
+                      : 'rgba(100, 116, 139, 0.16)',
+                    color: profile.hapticsEnabled ? '#FBBF24' : '#64748B',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Smartphone size={18} />
+                </div>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#FFFFFF' }}>
+                    Haptic Vibration
+                  </div>
+                  <div style={{ fontSize: 11, color: '#94A3B8' }}>
+                    Tactile pulse on dice roll, 6s, captures &amp; wins
+                  </div>
+                </div>
+              </div>
+              <span
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: 9999,
+                  fontSize: 11,
+                  fontWeight: 800,
+                  background: profile.hapticsEnabled ? 'rgba(245, 158, 11, 0.2)' : 'rgba(51, 65, 85, 0.5)',
+                  color: profile.hapticsEnabled ? '#FDE047' : '#94A3B8',
+                  border: profile.hapticsEnabled
+                    ? '1px solid rgba(245, 158, 11, 0.45)'
+                    : '1px solid rgba(148, 163, 184, 0.2)',
+                }}
+              >
+                {profile.hapticsEnabled ? 'ON' : 'OFF'}
+              </span>
+            </button>
+          )}
         </div>
 
         {/* Official Ludo Rules */}

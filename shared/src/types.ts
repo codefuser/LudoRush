@@ -41,6 +41,7 @@ export interface RoomSettings {
   threeSixesCancel: boolean; // 3 consecutive sixes cancel turn
   captureBonus: boolean; // bonus roll on capture
   finishBonus: boolean; // bonus roll on token reaching home
+  quickMode?: boolean; // 1-coin win fast rush mode
   roomName?: string;
   isPrivate?: boolean;
 }

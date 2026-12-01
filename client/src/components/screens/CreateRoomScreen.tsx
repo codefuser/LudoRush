@@ -37,6 +37,7 @@ export const CreateRoomScreen: React.FC<CreateRoomScreenProps> = ({
   const [threeSixesCancel, setThreeSixesCancel] = useState<boolean>(true);
   const [captureBonus, setCaptureBonus] = useState<boolean>(true);
   const [finishBonus, setFinishBonus] = useState<boolean>(true);
+  const [quickMode, setQuickMode] = useState<boolean>(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -61,6 +62,7 @@ export const CreateRoomScreen: React.FC<CreateRoomScreenProps> = ({
       threeSixesCancel,
       captureBonus,
       finishBonus,
+      quickMode,
     });
 
     setIsSubmitting(false);
@@ -83,12 +85,12 @@ export const CreateRoomScreen: React.FC<CreateRoomScreenProps> = ({
       </div>
 
       {/* Form Card */}
-      <form onSubmit={handleSubmit} className="lr-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <form onSubmit={handleSubmit} className="lr-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div>
-          <h1 style={{ fontSize: 23, fontWeight: 900, color: '#FFFFFF', margin: '0 0 4px' }}>
+          <h1 style={{ fontSize: 20, fontWeight: 900, color: '#FFFFFF', margin: '0 0 2px' }}>
             Host Multiplayer Room
           </h1>
-          <p style={{ fontSize: 12, color: '#94A3B8', margin: 0 }}>
+          <p style={{ fontSize: 11, color: '#94A3B8', margin: 0 }}>
             Customize your arena settings before inviting players.
           </p>
         </div>
@@ -209,38 +211,49 @@ export const CreateRoomScreen: React.FC<CreateRoomScreenProps> = ({
             <ShieldCheck size={13} color="#34D399" />
             <span>Game Rules</span>
           </span>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <label className="lr-rule-toggle">
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#E2E8F0' }}>
-                Bonus Roll on Capture
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6 }}>
+            <label className="lr-rule-toggle" style={{ padding: '7px 10px' }}>
+              <span style={{ fontSize: 11, fontWeight: 700, color: '#FDE047' }}>
+                ⚡ Quick Rush (1 Coin)
+              </span>
+              <input
+                type="checkbox"
+                checked={quickMode}
+                onChange={(e) => setQuickMode(e.target.checked)}
+                style={{ width: 15, height: 15, accentColor: '#F59E0B', cursor: 'pointer' }}
+              />
+            </label>
+            <label className="lr-rule-toggle" style={{ padding: '7px 10px' }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: '#E2E8F0' }}>
+                Capture Bonus
               </span>
               <input
                 type="checkbox"
                 checked={captureBonus}
                 onChange={(e) => setCaptureBonus(e.target.checked)}
-                style={{ width: 17, height: 17, accentColor: '#22D3EE', cursor: 'pointer' }}
+                style={{ width: 15, height: 15, accentColor: '#22D3EE', cursor: 'pointer' }}
               />
             </label>
-            <label className="lr-rule-toggle">
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#E2E8F0' }}>
-                Bonus Roll on Token Finish
+            <label className="lr-rule-toggle" style={{ padding: '7px 10px' }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: '#E2E8F0' }}>
+                Finish Bonus
               </span>
               <input
                 type="checkbox"
                 checked={finishBonus}
                 onChange={(e) => setFinishBonus(e.target.checked)}
-                style={{ width: 17, height: 17, accentColor: '#22D3EE', cursor: 'pointer' }}
+                style={{ width: 15, height: 15, accentColor: '#22D3EE', cursor: 'pointer' }}
               />
             </label>
-            <label className="lr-rule-toggle">
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#E2E8F0' }}>
-                Cancel Turn on Three Consecutive 6s
+            <label className="lr-rule-toggle" style={{ padding: '7px 10px' }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: '#E2E8F0' }}>
+                3-Sixes Cancel
               </span>
               <input
                 type="checkbox"
                 checked={threeSixesCancel}
                 onChange={(e) => setThreeSixesCancel(e.target.checked)}
-                style={{ width: 17, height: 17, accentColor: '#22D3EE', cursor: 'pointer' }}
+                style={{ width: 15, height: 15, accentColor: '#22D3EE', cursor: 'pointer' }}
               />
             </label>
           </div>

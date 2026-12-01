@@ -88,7 +88,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   Lv. {levelInfo.level} • {levelInfo.title}
                 </span>
                 <span style={{ display: 'block', fontSize: 10, color: '#94A3B8' }}>
-                  Total XP: {profile.xp || 0}
+                  Total XP: {profile.xp || 0} • 🔥 Streak: {profile.winStreak || 0} (Best: {profile.bestStreak || 0}) • ⚔️ Captures: {profile.totalCaptures || 0}
                 </span>
               </div>
             </div>

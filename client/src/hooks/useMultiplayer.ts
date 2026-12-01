@@ -9,6 +9,7 @@ import {
   RoomSettings,
 } from '@ludo/shared';
 import { sounds } from '../game/soundEffects.js';
+import { haptics } from '../game/haptics.js';
 
 const SESSION_STORAGE_KEY = 'ludo_rush_session';
 
@@ -207,8 +208,14 @@ export function useMultiplayer() {
       }
     });
 
-    socket.on('game:dice-rolled', ({ roll, hasMoves }: { playerColor: PlayerColor; roll: number; legalTokens: number[]; hasMoves: boolean }) => {
+    socket.on('game:dice-rolled', ({ roll }: { playerColor: PlayerColor; roll: number; legalTokens: number[]; hasMoves: boolean }) => {
+      sounds.playDiceClick();
       sounds.playRoll();
+      if (roll === 6) {
+        haptics.six();
+      } else {
+        haptics.roll();
+      }
       setIsRolling(true);
       if (rollTimerRef.current) clearTimeout(rollTimerRef.current);
       rollTimerRef.current = setTimeout(() => {
@@ -218,11 +225,14 @@ export function useMultiplayer() {
     });
 
     socket.on('game:move-accepted', (payload: any) => {
+      if (payload?.isCapture) haptics.capture();
+      else if (payload?.isFinished) haptics.home();
       setPendingMove(payload);
     });
 
     socket.on('game:finished', ({ state }: { winner: PlayerColor; standings: PlayerColor[]; state: GameState }) => {
       sounds.playWin();
+      haptics.win();
       setGameState(state);
     });
 

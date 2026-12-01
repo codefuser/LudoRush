@@ -51,6 +51,7 @@ export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
   threeSixesCancel: true,
   captureBonus: true,
   finishBonus: true,
+  quickMode: false,
 };
 
 export const TRACK_LENGTH = 52;

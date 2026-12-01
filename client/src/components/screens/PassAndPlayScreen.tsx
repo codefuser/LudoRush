@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Users, Timer, Play, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Users, Timer, Play, RefreshCw, Zap } from 'lucide-react';
 import { COLOR_CONFIG, PLAYER_COLORS, PlayerColor } from '@ludo/shared';
 
 interface PassAndPlayScreenProps {
@@ -9,7 +9,8 @@ interface PassAndPlayScreenProps {
     playerNames: string[],
     totalPlayers: 2 | 3 | 4,
     turnTimerSeconds: number,
-    customColors: PlayerColor[]
+    customColors: PlayerColor[],
+    quickMode: boolean
   ) => void;
 }
 
@@ -20,6 +21,7 @@ export const PassAndPlayScreen: React.FC<PassAndPlayScreenProps> = ({
 }) => {
   const [totalPlayers, setTotalPlayers] = useState<2 | 3 | 4>(4);
   const [turnTimer, setTurnTimer] = useState<number>(0);
+  const [quickMode, setQuickMode] = useState<boolean>(false);
   const [names, setNames] = useState<string[]>([
     defaultFirstPlayerName?.trim() || 'Player 1',
     'Player 2',
@@ -54,7 +56,7 @@ export const PassAndPlayScreen: React.FC<PassAndPlayScreenProps> = ({
       .slice(0, totalPlayers)
       .map((name, idx) => name.trim() || `Player ${idx + 1}`);
     const activeColors = seatColors.slice(0, totalPlayers);
-    onStartLocalGame(activeNames, totalPlayers, turnTimer, activeColors);
+    onStartLocalGame(activeNames, totalPlayers, turnTimer, activeColors, quickMode);
   };
 
   return (
@@ -82,23 +84,23 @@ export const PassAndPlayScreen: React.FC<PassAndPlayScreenProps> = ({
       <form
         onSubmit={handleSubmit}
         className="lr-card"
-        style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+        style={{ display: 'flex', flexDirection: 'column', gap: 11 }}
       >
         <div>
-          <h1 style={{ fontSize: 23, fontWeight: 900, color: '#FFFFFF', margin: '0 0 4px' }}>
+          <h1 style={{ fontSize: 20, fontWeight: 900, color: '#FFFFFF', margin: '0 0 2px' }}>
             Pass &amp; Play Arena
           </h1>
-          <p style={{ fontSize: 12, color: '#94A3B8', margin: 0 }}>
+          <p style={{ fontSize: 11, color: '#94A3B8', margin: 0 }}>
             Share one device with friends &amp; family — no internet needed.
           </p>
         </div>
 
-        {/* Players & Timer */}
+        {/* Players, Timer & Mode */}
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-            gap: 12,
+            gap: 10,
           }}
         >
           <div className="lr-field-group">
@@ -196,9 +198,23 @@ export const PassAndPlayScreen: React.FC<PassAndPlayScreenProps> = ({
           </div>
         </div>
 
+        {/* Quick Rush Toggle */}
+        <label className="lr-rule-toggle" style={{ padding: '7px 12px', cursor: 'pointer' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#FDE047' }}>
+            <Zap size={14} />
+            <span>Quick Rush Mode (1st Coin Home Wins)</span>
+          </span>
+          <input
+            type="checkbox"
+            checked={quickMode}
+            onChange={(e) => setQuickMode(e.target.checked)}
+            style={{ width: 16, height: 16, accentColor: '#F59E0B', cursor: 'pointer' }}
+          />
+        </label>
+
         <button type="submit" className="lr-btn lr-btn-amber cursor-pointer">
           <Play size={18} fill="currentColor" />
-          <span>Start Pass &amp; Play ({totalPlayers} Players)</span>
+          <span>{quickMode ? `Start Rush (${totalPlayers}P • 1 Coin)` : `Start Pass & Play (${totalPlayers}P)`}</span>
         </button>
       </form>
     </div>

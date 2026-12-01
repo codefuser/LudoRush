@@ -40,8 +40,57 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <span>
             {displayName} • <strong style={{ color: '#FDE047' }}>{levelInfo.badge} Lv.{levelInfo.level}</strong>
           </span>
+          {(profile.winStreak || 0) > 0 && (
+            <span
+              style={{
+                padding: '1px 7px',
+                borderRadius: 9999,
+                background: 'rgba(249, 115, 22, 0.2)',
+                border: '1px solid rgba(249, 115, 22, 0.45)',
+                color: '#FDBA74',
+                fontSize: 10,
+                fontWeight: 900,
+              }}
+            >
+              🔥 {profile.winStreak}
+            </span>
+          )}
           <Sparkles size={13} />
         </button>
+
+        {/* Mini XP Progress Strip */}
+        <div
+          onClick={onOpenProfile}
+          role="button"
+          tabIndex={0}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            width: '100%',
+            maxWidth: 250,
+            cursor: 'pointer',
+          }}
+          title={`${levelInfo.title} — ${levelInfo.currentLevelXp}/${levelInfo.nextLevelXp} XP`}
+        >
+          <span style={{ fontSize: 10, fontWeight: 800, color: '#94A3B8', whiteSpace: 'nowrap' }}>
+            {levelInfo.title}
+          </span>
+          <div style={{ flex: 1, height: 5, borderRadius: 9999, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
+            <div
+              style={{
+                width: `${levelInfo.progressPercent}%`,
+                height: '100%',
+                borderRadius: 9999,
+                background: 'linear-gradient(90deg, #F59E0B, #22D3EE)',
+                transition: 'width 0.4s ease',
+              }}
+            />
+          </div>
+          <span style={{ fontSize: 10, fontWeight: 800, color: '#22D3EE', whiteSpace: 'nowrap' }}>
+            {levelInfo.currentLevelXp}/{levelInfo.nextLevelXp} XP
+          </span>
+        </div>
 
         <h1 className="lr-hero-title">
           LUDO{' '}
